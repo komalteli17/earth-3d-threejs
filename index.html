@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="EARTH | OUR HOME — an interactive 3D planetary experience built with Three.js and Vite."
+    />
+    <meta name="theme-color" content="#02040a" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%232d7ff9'/%3E%3Ccircle cx='24' cy='26' r='9' fill='%2336c275'/%3E%3C/svg%3E"
+    />
+    <title>EARTH | OUR HOME — Interactive 3D Planetary Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <noscript>This experience needs JavaScript and WebGL to run.</noscript>
+
+    <div id="webgl-container" role="img" aria-label="Interactive 3D Earth Canvas"></div>
+
+    <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+      <div class="loader-core">
+        <div class="loader-orbit">
+          <div class="loader-ring"></div>
+          <div class="loader-ring ring-2"></div>
+          <div class="loader-planet"></div>
+        </div>
+        <div class="loader-title">EARTH | OUR HOME</div>
+        <div class="loader-bar-track">
+          <div id="loader-progress-bar" class="loader-bar-fill"></div>
+        </div>
+        <div id="loader-status" class="loader-status">INITIALIZING ORBITAL TELEMETRY...</div>
+      </div>
+    </div>
+
+    <div class="hud-layer">
+      <header class="hud-top">
+        <section class="glass-panel brand-panel">
+          <div class="status-badge">
+            <span class="status-pulse"></span>
+            <span>LIVE TELEMETRY // ORBITAL LINK NOMINAL</span>
+          </div>
+          <h1 class="hero-heading">EARTH | OUR HOME</h1>
+          <p class="hero-subtitle">One Planet. Infinite Possibilities.</p>
+          <p class="interaction-hint">DRAG TO ROTATE · SCROLL TO ZOOM · CLICK NODES TO FOCUS</p>
+        </section>
+
+        <div class="top-right-stack">
+          <section class="glass-panel telemetry-panel" aria-label="Orbital Telemetry">
+            <div class="telemetry-item">
+              <span class="telemetry-label">Sub-Orbital Lat</span>
+              <span id="telemetry-lat" class="telemetry-value accent">0.00° N</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Sub-Orbital Lon</span>
+              <span id="telemetry-lon" class="telemetry-value accent">0.00° E</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Altitude</span>
+              <span id="telemetry-alt" class="telemetry-value">12,480 KM</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Ref. LEO Vel</span>
+              <span class="telemetry-value">7.66 KM/S</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Network Mesh</span>
+              <span id="telemetry-nodes" class="telemetry-value online">17 NODES LIVE</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Mission Time</span>
+              <span id="telemetry-utc" class="telemetry-value">00:00:00 UTC</span>
+            </div>
+          </section>
+
+          <div class="utility-row">
+            <button id="btn-present" class="ctrl-btn" type="button" title="Hide UI for clean video presentation (P)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+              <span>PRESENT (P)</span>
+            </button>
+            <button id="btn-fullscreen" class="ctrl-btn" type="button" title="Toggle Browser Fullscreen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+              </svg>
+              <span>FULLSCREEN</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <footer class="hud-bottom">
+        <nav class="glass-panel hub-dock-wrap" aria-label="Global Network Nodes">
+          <span class="dock-label">NODES (<span id="hub-count">17</span>)</span>
+          <button
+            id="btn-dock-prev"
+            class="dock-scroll-btn"
+            type="button"
+            aria-label="Scroll locations left"
+            title="Scroll Left"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <div id="hub-dock-scroll" class="hub-dock-scroll">
+            <div id="hub-dock" class="hub-dock"></div>
+          </div>
+          <button
+            id="btn-dock-next"
+            class="dock-scroll-btn"
+            type="button"
+            aria-label="Scroll locations right"
+            title="Scroll Right"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        </nav>
+
+        <div class="glass-panel controls-dock" role="toolbar" aria-label="Scene Controls">
+          <button id="btn-autorotate" class="ctrl-btn is-active" type="button" aria-pressed="true">
+            <span>AUTO-ROTATE</span>
+          </button>
+          <button id="btn-network" class="ctrl-btn is-active" type="button" aria-pressed="true">
+            <span>GLOBAL NETWORK</span>
+          </button>
+          <button id="btn-orbits" class="ctrl-btn is-active" type="button" aria-pressed="true">
+            <span>ORBITAL ASSETS</span>
+          </button>
+          <button id="btn-reset" class="ctrl-btn" type="button" title="Reset Camera (R)">
+            <span>RESET VIEW (R)</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <div class="presentation-watermark">
+      <h2>EARTH | OUR HOME</h2>
+      <p>One Planet. Infinite Possibilities.</p>
+    </div>
+
+    <button id="btn-exit-present" class="ctrl-btn presentation-exit" type="button">
+      <span>EXIT PRESENTATION (ESC)</span>
+    </button>
+
+    <div id="marker-labels-layer" class="marker-labels-layer" aria-hidden="true"></div>
+
+    <aside id="selected-callout" class="selected-callout glass-panel" aria-live="polite">
+      <div class="selected-header">
+        <div>
+          <div id="selected-country" class="selected-country">INDIA</div>
+          <h2 id="selected-city" class="selected-city">Mumbai</h2>
+        </div>
+        <button id="selected-close" class="selected-close" type="button" title="Clear Selection" aria-label="Clear selection">×</button>
+      </div>
+      <div id="selected-role" class="selected-role">Subsea Cable &amp; FinTech</div>
+      <div class="selected-meta">
+        <span id="selected-code">BOM-02</span>
+        <span id="selected-coords">19.08° N · 72.88° E</span>
+        <span id="selected-latency">10 ms</span>
+      </div>
+    </aside>
+
+    <div id="marker-tooltip" class="marker-tooltip" role="status" aria-live="polite">
+      <div class="tooltip-header">
+        <div>
+          <span id="tooltip-title" class="tooltip-title">San Francisco</span>
+          <span id="tooltip-country" class="tooltip-country">United States</span>
+        </div>
+        <span id="tooltip-code" class="tooltip-code">SFO-01</span>
+      </div>
+      <div id="tooltip-role" class="tooltip-role">AI Compute Core</div>
+      <div class="tooltip-meta">
+        <span id="tooltip-coords">37.77° N · 122.42° W</span>
+        <span id="tooltip-latency">14 ms</span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
